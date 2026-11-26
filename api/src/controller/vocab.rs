@@ -33,16 +33,11 @@ async fn get(
     HttpResponse::Ok().json(words)
 }
 
-async fn get_full(
-    ThinData(pool): ThinData<DbPool>,
-    req: HttpRequest,
-    params: web::Query<LangParam>,
-) -> impl Responder {
+async fn get_full(ThinData(pool): ThinData<DbPool>, req: HttpRequest) -> impl Responder {
     let vocab_service = service::Vocab::new(pool);
-    let word: String = req.match_info().load().unwrap();
-    let LangParam { lang } = params.into_inner();
+    let id: i32 = req.match_info().load().unwrap();
 
-    let Ok(words) = vocab_service.get(&[word], lang).await else {
+    let Ok(words) = vocab_service.get(&[id]).await else {
         return HttpResponse::InternalServerError().json(response::message("Could not find word"));
     };
 
@@ -68,20 +63,15 @@ async fn get_projected(
     HttpResponse::Ok().json(result)
 }
 
-async fn add(
-    ThinData(pool): ThinData<DbPool>,
-    req: HttpRequest,
-    params: web::Query<LangParam>,
-) -> impl Responder {
+async fn add(ThinData(pool): ThinData<DbPool>, req: HttpRequest) -> impl Responder {
     let vocab_service = service::Vocab::new(pool);
-    let word: String = req.match_info().load().unwrap();
-    let LangParam { lang } = params.into_inner();
+    let id: i32 = req.match_info().load().unwrap();
 
     let Some(user_id) = get_user_id(req.headers()) else {
         return HttpResponse::Unauthorized().json(response::message("Unauthorized"));
     };
 
-    let Ok(result) = vocab_service.add_user(&word, user_id, lang).await else {
+    let Ok(result) = vocab_service.add_user(id, user_id).await else {
         return HttpResponse::InternalServerError().json(response::message("Could not add word"));
     };
 
@@ -90,7 +80,7 @@ async fn add(
 
 #[derive(Deserialize)]
 struct Words {
-    words: Vec<String>,
+    words: Vec<i32>,
     lang: Option<Language>,
 }
 
@@ -129,7 +119,7 @@ async fn delete_words(
         return HttpResponse::Unauthorized().json(response::message("Unauthorized"));
     };
 
-    let result = match vocab_service.delete_user_words(words, user_id, lang).await {
+    let result = match vocab_service.delete_user_words(words, user_id).await {
         Ok(result) => result,
         Err(e) => return HttpResponse::InternalServerError().json(response::message(e)),
     };

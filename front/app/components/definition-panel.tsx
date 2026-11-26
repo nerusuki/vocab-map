@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { WordDetails } from "./word-details";
 
 interface DefinitionPanelProps {
-  words: string[];
+  words: number[];
 }
 
 export function DefinitionPanel({ words }: DefinitionPanelProps) {
@@ -26,7 +26,7 @@ export function DefinitionPanel({ words }: DefinitionPanelProps) {
         <div className="p-6 space-y-6">
           {words.map((word) => (
             <Suspense fallback={<LoadingFallback />}>
-              <WordDetails key={word} word={word} />
+              <WordDetails key={word} id={word} />
             </Suspense>
           ))}
         </div>

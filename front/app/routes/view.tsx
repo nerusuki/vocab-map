@@ -26,6 +26,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export interface Word {
+  id: number;
   word: string;
   x: number;
   y: number;
@@ -35,13 +36,13 @@ const WORD_AREA = 180 * 180;
 
 export default function View({ loaderData }: Route.ComponentProps) {
   const [words, setWords] = useState<Word[]>([]);
-  const [selectedWords, setSelectedWords] = useState<Set<string>>(new Set());
+  const [selectedWords, setSelectedWords] = useState<Set<number>>(new Set());
   const lang = useLanguage?.();
   const canvasSize = Math.sqrt(WORD_AREA * words.length);
 
   const { token } = loaderData;
 
-  const toggleWordSelection = (wordId: string) => {
+  const toggleWordSelection = (wordId: number) => {
     setSelectedWords((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(wordId)) {
@@ -115,9 +116,9 @@ export default function View({ loaderData }: Route.ComponentProps) {
     update();
   }, [lang]);
 
-  const addWord = async (word: string) => {
+  const addWord = async (id: number) => {
     const response = await axios.put(
-      import.meta.env.VITE_API_URL + "/vocab/add/" + word,
+      import.meta.env.VITE_API_URL + "/vocab/add/" + id,
       {},
       {
         headers: { Authorization: `Bearer ${token}` },
@@ -128,7 +129,7 @@ export default function View({ loaderData }: Route.ComponentProps) {
     update();
   };
 
-  const addWordFromSelected = async (words: string[]) => {
+  const addWordFromSelected = async (words: number[]) => {
     const response = await axios.post(
       import.meta.env.VITE_API_URL + "/vocab/add",
       { words, lang },
@@ -145,7 +146,7 @@ export default function View({ loaderData }: Route.ComponentProps) {
     if (selectedWords) {
       const response = await axios.post(
         import.meta.env.VITE_API_URL + "/vocab/delete",
-        { words: [...selectedWords], lang },
+        { words: [...selectedWords] },
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -185,8 +186,8 @@ export default function View({ loaderData }: Route.ComponentProps) {
               <WordBubble
                 key={word.word}
                 word={word}
-                isSelected={selectedWords.has(word.word)}
-                onClick={() => toggleWordSelection(word.word)}
+                isSelected={selectedWords.has(word.id)}
+                onClick={() => toggleWordSelection(word.id)}
               />
             ))}
           </div>
@@ -206,13 +207,7 @@ export default function View({ loaderData }: Route.ComponentProps) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                addWordFromSelected(
-                  words
-                    .filter((w) => selectedWords.has(w.word))
-                    .map((w) => w.word),
-                )
-              }
+              onClick={() => addWordFromSelected([...selectedWords])}
             >
               <BookOpen className="h-4 w-4 mr-2" />
               Add new word

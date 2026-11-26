@@ -3,12 +3,8 @@ use crate::models::Vocab;
 use crate::{projection, repository, service};
 
 impl service::Vocab {
-    pub async fn get(
-        &self,
-        words: &[String],
-        lang: Option<Language>,
-    ) -> Result<Vec<Vocab>, &'static str> {
-        let vocabs = self.repo.get_by_words(words, lang).await?;
+    pub async fn get(&self, words: &[i32]) -> Result<Vec<Vocab>, &'static str> {
+        let vocabs = self.repo.get_by_ids(words).await?;
         Ok(vocabs)
     }
 
@@ -45,7 +41,9 @@ impl service::Vocab {
         if word_count < 3 {
             return Ok(words
                 .into_iter()
-                .map(|word| ProjectedWord {
+                .zip(ids.into_iter())
+                .map(|(word, id)| ProjectedWord {
+                    id,
                     word,
                     x: 0.5,
                     y: 0.5,
@@ -74,27 +72,21 @@ impl service::Vocab {
 
         let result = projected
             .into_iter()
-            .zip(words.into_iter())
-            .map(|([x, y], word)| ProjectedWord { word, x, y })
+            .zip(words.into_iter().zip(ids.into_iter()))
+            .map(|([x, y], (word, id))| ProjectedWord { id, word, x, y })
             .collect();
 
         Ok(result)
     }
 
-    pub async fn add_user(
-        &self,
-        word: &str,
-        user_id: i32,
-        lang: Option<Language>,
-    ) -> Result<&'static str, &'static str> {
-        let word = self.repo.get_by_word(word, lang).await?;
-        self.repo.add_to_user(word.id, user_id).await?;
+    pub async fn add_user(&self, id: i32, user_id: i32) -> Result<&'static str, &'static str> {
+        self.repo.add_to_user(id, user_id).await?;
         Ok("Word added successfully")
     }
 
     pub async fn add_user_from_words(
         &self,
-        words: Vec<String>,
+        words: Vec<i32>,
         user_id: i32,
         lang: Option<Language>,
     ) -> Result<String, &'static str> {
@@ -118,14 +110,10 @@ impl service::Vocab {
 
     pub async fn delete_user_words(
         &self,
-        words: Vec<String>,
+        words: Vec<i32>,
         user_id: i32,
-        lang: Option<Language>,
     ) -> Result<&'static str, &'static str> {
-        let words = self.repo.get_by_words(&words, lang).await?;
-        let word_ids = words.iter().map(|word| word.id).collect::<Vec<i32>>();
-
-        self.repo.delete_from_user(&word_ids, user_id).await?;
+        self.repo.delete_from_user(&words, user_id).await?;
 
         Ok("Words deleted successfully")
     }
@@ -134,9 +122,15 @@ impl service::Vocab {
         &self,
         search: &str,
         lang: Option<Language>,
-    ) -> Result<Vec<String>, &'static str> {
+    ) -> Result<Vec<SearchResult>, &'static str> {
         let words = self.repo.search(search, 20, lang).await?;
-        let words = words.into_iter().map(|vocab| vocab.word).collect();
+        let words = words
+            .into_iter()
+            .map(|vocab| SearchResult {
+                id: vocab.id,
+                word: vocab.word,
+            })
+            .collect();
 
         Ok(words)
     }
@@ -144,7 +138,14 @@ impl service::Vocab {
 
 #[derive(serde::Serialize)]
 pub struct ProjectedWord {
+    pub id: i32,
     pub word: String,
     pub x: f32,
     pub y: f32,
+}
+
+#[derive(serde::Serialize)]
+pub struct SearchResult {
+    pub id: i32,
+    pub word: String,
 }

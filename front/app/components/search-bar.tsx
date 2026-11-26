@@ -9,7 +9,7 @@ import axios from "axios";
 import { LanguageSelect } from "./language-select.client";
 
 interface SearchBarProps {
-  onAddWord: (word: string) => void;
+  onAddWord: (word: number) => void;
 }
 
 async function search(word: string) {
@@ -28,7 +28,7 @@ async function search(word: string) {
 
 export function SearchBar({ onAddWord }: SearchBarProps) {
   const [input, setInput] = useState("");
-  const [words, setWords] = useState<string[]>([]);
+  const [words, setWords] = useState<{ id: number; word: string }[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   useEffect(() => {
@@ -37,14 +37,17 @@ export function SearchBar({ onAddWord }: SearchBarProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (input.trim() && words.includes(input.trim().toLowerCase())) {
-      onAddWord(input.trim().toLowerCase());
+    const word = words.find(
+      ({ word }) => word.toLowerCase() === input.trim().toLowerCase(),
+    );
+    if (word) {
+      onAddWord(word.id);
       setInput("");
       setShowSuggestions(false);
     }
   };
 
-  const handleSuggestionClick = (word: string) => {
+  const handleSuggestionClick = (word: number) => {
     onAddWord(word);
     setInput("");
     setShowSuggestions(false);
@@ -74,12 +77,12 @@ export function SearchBar({ onAddWord }: SearchBarProps) {
           <div className="absolute top-full left-0 right-0 mt-1 bg-card border rounded-lg shadow-lg max-h-64 overflow-y-auto z-10">
             {words.map((word) => (
               <button
-                key={word}
+                key={word.id}
                 type="button"
-                onClick={() => handleSuggestionClick(word)}
+                onClick={() => handleSuggestionClick(word.id)}
                 className="w-full px-4 py-2 text-left hover:bg-accent transition-colors text-sm"
               >
-                {word}
+                {word.word}
               </button>
             ))}
           </div>

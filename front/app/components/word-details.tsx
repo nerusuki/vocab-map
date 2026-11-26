@@ -13,32 +13,28 @@ interface Vocab {
   tags: string[];
 }
 
-async function _fetchVocab(word: string, lang: Language) {
+async function _fetchVocab(id: number) {
   return await axios
-    .get<Vocab[]>(import.meta.env.VITE_API_URL + "/vocab/full/" + word, {
-      params: { lang },
-    })
+    .get<Vocab[]>(import.meta.env.VITE_API_URL + "/vocab/full/" + id, {})
     .then((response) => response.data[0])
     .catch(() => null);
 }
 
-const promiseCache = new Map<string, ReturnType<typeof _fetchVocab>>();
+const promiseCache = new Map<number, ReturnType<typeof _fetchVocab>>();
 
-function fetchVocab(word: string, lang: Language) {
-  const key = `${lang}:${word}`;
-  let promise = promiseCache.get(key);
+function fetchVocab(id: number) {
+  let promise = promiseCache.get(id);
 
   if (!promise) {
-    promise = _fetchVocab(word, lang);
-    promiseCache.set(key, promise);
+    promise = _fetchVocab(id);
+    promiseCache.set(id, promise);
   }
 
   return promise;
 }
 
-export function WordDetails({ word }: { word: string }) {
-  const lang = useLanguage?.();
-  const vocab = use(fetchVocab(word, lang));
+export function WordDetails({ id }: { id: number }) {
+  const vocab = use(fetchVocab(id));
 
   if (!vocab) {
     return (
@@ -49,7 +45,7 @@ export function WordDetails({ word }: { word: string }) {
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-xl font-semibold text-foreground">{word}</h3>
+        <h3 className="text-xl font-semibold text-foreground">{vocab.word}</h3>
         {vocab.reading && (
           <p className="text-sm text-muted-foreground">{vocab.reading}</p>
         )}

@@ -35,11 +35,12 @@ impl repository::Embedding {
             .map_err(|err: Error| err.to_string())
     }
 
-    pub async fn get_by_words(&self, words: &[String]) -> Result<Vec<Embedding>, &'static str> {
+    pub async fn get_by_words(&self, vocab_ids: &[i32]) -> Result<Vec<Embedding>, &'static str> {
         let mut conn = self.pool.get().await.unwrap();
 
         embedding::table
-            .filter(embedding::word.eq_any(words))
+            .inner_join(vocab::table.on(vocab::word.eq(embedding::word)))
+            .filter(vocab::id.eq_any(vocab_ids))
             .select(Embedding::as_select())
             .get_results(&mut conn)
             .await

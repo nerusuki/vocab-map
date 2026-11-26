@@ -3,7 +3,7 @@ use crate::{db::Language, service};
 impl service::Embedding {
     pub async fn predict(
         &self,
-        words: Vec<String>,
+        words: Vec<i32>,
         count: i64,
         user_id: Option<i32>,
         lang: Option<Language>,

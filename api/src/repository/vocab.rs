@@ -58,23 +58,15 @@ impl repository::Vocab {
         query.first(conn).await.or(Err("Could not find word"))
     }
 
-    pub async fn get_by_words(
-        &self,
-        words: &[String],
-        lang: Option<Language>,
-    ) -> Result<Vec<Vocab>, &'static str> {
+    pub async fn get_by_ids(&self, ids: &[i32]) -> Result<Vec<Vocab>, &'static str> {
         let conn = &mut self.get_conn().await;
 
-        let mut query = vocab::table
-            .filter(vocab::word.eq_any(words))
+        vocab::table
+            .filter(vocab::id.eq_any(ids))
             .select(Vocab::as_select())
-            .into_boxed();
-
-        if let Some(lang) = lang {
-            query = query.filter(vocab::lang.eq(lang));
-        }
-
-        query.load(conn).await.or(Err("Could not find words"))
+            .load(conn)
+            .await
+            .or(Err("Could not find words"))
     }
 
     pub async fn add_to_user(&self, word_id: i32, user_id: i32) -> Result<usize, &'static str> {
