@@ -57,16 +57,34 @@ impl service::Vocab {
             Some(lang) => projection_repository
                 .get_projection(user_id, lang)
                 .await
-                .map(|json| projection::from_json_map(&ids, json)),
+                .and_then(|(json, initial_count)| {
+                    let diff: f32 = word_count as f32 - initial_count as f32;
+                    if diff as f32 / word_count as f32 > 0.1 {
+                        None
+                    } else {
+                        Some(projection::from_json_map(&ids, json))
+                    }
+                }),
             None => None,
         };
 
+        let should_reset = initial.is_none();
+
         let projected = projection::tsne::<2>(vecs, initial, perplexity)?;
+
+        let initial_count = if should_reset {
+            Some(projected.len() as i32)
+        } else {
+            None
+        };
 
         if let Some(lang) = lang {
             let json = projection::to_json_map(&ids, &projected);
             actix_web::rt::spawn(async move {
-                projection_repository.insert(user_id, lang, json).await.ok();
+                projection_repository
+                    .insert(user_id, lang, json, initial_count)
+                    .await
+                    .ok();
             });
         };
 

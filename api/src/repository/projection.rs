@@ -13,6 +13,7 @@ impl repository::Projection {
         user_id: i32,
         lang: Language,
         projection: serde_json::Value,
+        initial_count: Option<i32>,
     ) -> Result<(), &'static str> {
         let conn = &mut self.get_conn().await;
 
@@ -21,10 +22,14 @@ impl repository::Projection {
                 projection::user.eq(user_id),
                 projection::lang.eq(lang),
                 projection::projection_.eq(&projection),
+                initial_count.map(|count| projection::initial_count.eq(count)),
             ))
             .on_conflict(projection::table.primary_key())
             .do_update()
-            .set(projection::projection_.eq(&projection))
+            .set((
+                projection::projection_.eq(&projection),
+                initial_count.map(|count| projection::initial_count.eq(count)),
+            ))
             .execute(conn)
             .await
             .or(Err("Could not insert vocab"))?;
@@ -32,13 +37,17 @@ impl repository::Projection {
         Ok(())
     }
 
-    pub async fn get_projection(&self, user_id: i32, lang: Language) -> Option<serde_json::Value> {
+    pub async fn get_projection(
+        &self,
+        user_id: i32,
+        lang: Language,
+    ) -> Option<(serde_json::Value, i32)> {
         let conn = &mut self.get_conn().await;
 
         projection::table
             .filter(projection::user.eq(user_id))
             .filter(projection::lang.eq(lang))
-            .select(projection::projection_)
+            .select((projection::projection_, projection::initial_count))
             .get_result(conn)
             .await
             .ok()

@@ -28,6 +28,7 @@ diesel::table! {
         lang -> Language,
         #[sql_name = "projection"]
         projection_ -> Jsonb,
+        initial_count -> Int4,
     }
 }
 
