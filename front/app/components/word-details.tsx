@@ -109,7 +109,7 @@ function Translation({ id }: { id: number }) {
     <div>
       {LANGUAGE_OPTIONS.filter(({ value }) => value !== currentLang).map(
         ({ value, label }) => (
-          <Collapsible className="collapsible">
+          <Collapsible key={value} className="max-w-full">
             <CollapsibleTrigger>
               <div className="flex text-sm items-center gap-1">
                 <ChevronRight
@@ -170,9 +170,12 @@ function RelatedTerms({ id, lang }: { id: number; lang: Language }) {
   }
 
   return (
-    <div className="flex justify-between text-sm gap-1">
+    <div className="flex flex-wrap justify-between text-sm gap-1">
       {terms.map((term) => (
-        <div className="border-slate-600 border rounded-lg px-2 py-1 text-nowrap">
+        <div
+          key={term.word}
+          className="border-slate-600 border rounded-lg px-2 py-1 text-nowrap"
+        >
           {term.word}
         </div>
       ))}
