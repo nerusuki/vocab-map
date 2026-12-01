@@ -65,6 +65,7 @@ diesel::table! {
         reading -> Nullable<Text>,
         definition -> Nullable<Array<Nullable<Text>>>,
         tags -> Nullable<Array<Nullable<Text>>>,
+        alt -> Nullable<Text>,
     }
 }
 

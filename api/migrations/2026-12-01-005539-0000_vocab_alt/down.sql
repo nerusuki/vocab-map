@@ -1,0 +1,2 @@
+ALTER TABLE vocab
+    DROP COLUMN alt;
