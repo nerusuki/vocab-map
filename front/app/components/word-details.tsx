@@ -174,7 +174,7 @@ function RelatedTerms({ id, lang }: { id: number; lang: Language }) {
       {terms.map((term) => (
         <div
           key={term.word}
-          className="border-slate-600 border rounded-lg px-2 py-1 text-nowrap"
+          className="border-border border rounded-lg px-2 py-1 text-nowrap"
         >
           {term.word}
         </div>

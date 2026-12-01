@@ -11,6 +11,7 @@ import {
   useLanguage,
   type Language,
 } from "./language-select.client";
+import { ThemeToggle } from "./theme-toggle";
 
 interface SearchBarProps {
   onAddWord: (word: number) => void;
@@ -63,7 +64,7 @@ export function SearchBar({ onAddWord }: SearchBarProps) {
   };
 
   return (
-    <div className="border-b bg-card px-6 py-4 flex">
+    <div className="border-b bg-card px-6 py-4 flex items-center gap-4">
       <Suspense>
         <LanguageSelect />
       </Suspense>
@@ -97,6 +98,8 @@ export function SearchBar({ onAddWord }: SearchBarProps) {
           </div>
         )}
       </form>
+
+      <ThemeToggle />
     </div>
   );
 }
