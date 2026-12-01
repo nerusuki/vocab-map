@@ -6,15 +6,23 @@ import { Suspense, useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "~/components/ui/input";
 import axios from "axios";
-import { LanguageSelect } from "./language-select.client";
+import {
+  LanguageSelect,
+  useLanguage,
+  type Language,
+} from "./language-select.client";
 
 interface SearchBarProps {
   onAddWord: (word: number) => void;
 }
 
-async function search(word: string) {
+async function search(word: string, lang: Language) {
   const response = await axios
-    .get(import.meta.env.VITE_API_URL + "/vocab/search/" + word)
+    .get(import.meta.env.VITE_API_URL + "/vocab/search/" + word, {
+      params: {
+        lang,
+      },
+    })
     .catch((error) => {
       console.log(error);
     });
@@ -27,12 +35,13 @@ async function search(word: string) {
 }
 
 export function SearchBar({ onAddWord }: SearchBarProps) {
+  const lang = useLanguage?.();
   const [input, setInput] = useState("");
   const [words, setWords] = useState<{ id: number; word: string }[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   useEffect(() => {
-    search(input).then(setWords);
+    search(input, lang).then(setWords);
   }, [input]);
 
   const handleSubmit = (e: React.FormEvent) => {
