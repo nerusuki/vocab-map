@@ -18,7 +18,7 @@ export function WordBubble({ word, isSelected, onClick }: WordBubbleProps) {
         "hover:scale-110 active:scale-95 hover:z-20",
         isSelected
           ? "bg-primary text-primary-foreground shadow-lg scale-105 z-10"
-          : "bg-accent text-accent-foreground hover:bg-muted/80",
+          : "bg-muted text-muted-foreground dark:text-accent-foreground border-2 dark:border-accent hover:bg-muted/80",
       )}
       style={{
         left: `${word.x * 100}%`,
